@@ -100,6 +100,13 @@ public class CSVParser : ICSVParser {
         int dataRow = 0;
         foreach (string line in lines) {
             globalRow++;
+            if (line.Length == 0) {
+                // The one-based row number is the index of the next line.
+                if (globalRow > 1 && Array.FindIndex(lines, globalRow, static next => next.Length != 0) == -1) {
+                    break;
+                }
+                throw GenerateInvalidOpException($"Unexpected blank line. Offending row:{globalRow}", options);
+            }
             //This is a comment line. No need to deal with it. Move on.
             if (line[0] == options.CommentCharacter) {
                 continue;
